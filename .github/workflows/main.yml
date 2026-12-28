@@ -14,11 +14,21 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup Geode CLI
-        uses: geode-sdk/setup-geode-cli@v1
+      - name: Install Geode CLI
+        run: |
+          curl -sSL https://api.github.com/repos/geode-sdk/cli/releases/latest \
+            | grep -oE "https://[^\"]*linux[^\"]*\.tar\.gz|https://[^\"]*cli[^\"]*linux[^\"]*" \
+            | head -n 1 \
+            | xargs -r curl -L -o geode-cli.tar.gz
+          mkdir -p /usr/local/bin/geode
+          tar -xf geode-cli.tar.gz -C /usr/local/bin/geode --strip-components=1 2>/dev/null || true
+          chmod +x /usr/local/bin/geode/geode 2>/dev/null || true
+          echo "/usr/local/bin/geode" >> $GITHUB_PATH
 
-      - name: Build for Android
-        run: geode build --platform android
+      - name: Setup SDK and Build Android
+        run: |
+          geode sdk install --platform android || true
+          geode build --platform android
 
       - name: Upload .geode artifact
         uses: actions/upload-artifact@v4
