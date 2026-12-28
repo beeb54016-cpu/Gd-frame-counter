@@ -14,36 +14,14 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install Geode CLI
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          gh release view --repo geode-sdk/cli --json assets --jq '.assets[].name'
-          mkdir -p /tmp/geode-pkg
-          gh release download --repo geode-sdk/cli --dir /tmp/geode-pkg --pattern '*linux*'
-          ls -la /tmp/geode-pkg
-          for f in /tmp/geode-pkg/*.tar.gz /tmp/geode-pkg/*.tgz /tmp/geode-pkg/*.zip; do
-            [ -e "$f" ] || continue
-            case "$f" in
-              *.zip) unzip -q "$f" -d /tmp/geode-pkg/out ;;
-              *) mkdir -p /tmp/geode-pkg/out && tar -xf "$f" -C /tmp/geode-pkg/out ;;
-            esac
-          done
-          BIN=$(find /tmp/geode-pkg -type f \( -name "geode" -o -name "geode-cli" \) | head -n 1)
-          test -n "$BIN"
-          chmod +x "$BIN"
-          sudo mv "$BIN" /usr/local/bin/geode
-          geode --version
-
-      - name: Setup SDK and Build Android
-        run: |
-          set -euo pipefail
-          geode sdk install --platform android
-          geode build --platform android
+      - name: Build Geode Mod (Android 64)
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          target: Android64
 
       - name: Upload .geode artifact
         uses: actions/upload-artifact@v4
         with:
-          name: frame-counter-android
-          path: build/*.geode
+          name: frame-counter-android64
+          path: ${{ steps.build.outputs.build-output }}
