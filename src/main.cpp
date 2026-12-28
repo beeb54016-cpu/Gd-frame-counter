@@ -22,7 +22,7 @@ class $modify(FPSPlayLayer, PlayLayer) {
         label->setOpacity(180);
         label->setID("frame-counter-label"_spr);
 
-        this->addChild(label, 1000);
+        this->m_uiLayer->addChild(label, 1000);
         m_fields->m_fpsLabel = label;
 
         this->schedule(schedule_selector(FPSPlayLayer::updateFPS));
