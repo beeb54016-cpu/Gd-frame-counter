@@ -15,14 +15,22 @@ jobs:
           submodules: recursive
 
       - name: Install Geode CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          URL=$(curl -sSL https://api.github.com/repos/geode-sdk/cli/releases/latest | grep -oE 'https://[^"]*linux[^"]*\.(tar\.gz|zip)' | head -n 1)
-          echo "Descargando: $URL"
-          curl -fsSL "$URL" -o geode-cli.pkg
+          gh release view --repo geode-sdk/cli --json assets --jq '.assets[].name'
           mkdir -p /tmp/geode-pkg
-          if [[ "$URL" == *.zip ]]; then unzip -q geode-cli.pkg -d /tmp/geode-pkg; else tar -xf geode-cli.pkg -C /tmp/geode-pkg; fi
-          BIN=$(find /tmp/geode-pkg -type f -name "geode" | head -n 1)
+          gh release download --repo geode-sdk/cli --dir /tmp/geode-pkg --pattern '*linux*'
+          ls -la /tmp/geode-pkg
+          for f in /tmp/geode-pkg/*.tar.gz /tmp/geode-pkg/*.tgz /tmp/geode-pkg/*.zip; do
+            [ -e "$f" ] || continue
+            case "$f" in
+              *.zip) unzip -q "$f" -d /tmp/geode-pkg/out ;;
+              *) mkdir -p /tmp/geode-pkg/out && tar -xf "$f" -C /tmp/geode-pkg/out ;;
+            esac
+          done
+          BIN=$(find /tmp/geode-pkg -type f \( -name "geode" -o -name "geode-cli" \) | head -n 1)
           test -n "$BIN"
           chmod +x "$BIN"
           sudo mv "$BIN" /usr/local/bin/geode
