@@ -1,0 +1,11 @@
+{
+	"geode": "v6.2.0",
+	"gd": {
+		"android": "2.2091"
+	},
+	"version": "v1.0.0",
+	"id": "benja.frame_counter",
+	"name": "Frame Counter",
+	"developer": "benja",
+	"description": "Contador de frames (FPS) en pantalla para Geometry Dash."
+}
